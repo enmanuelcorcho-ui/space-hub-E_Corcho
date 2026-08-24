@@ -1,0 +1,16 @@
+.aviso-modal {
+  margin: 0;
+  font-size: 0.78rem;
+  background: var(--bg-panel-2);
+  border: 1px solid var(--border-line);
+  border-radius: 8px;
+  padding: 10px 12px;
+  color: var(--text-muted);
+}
+.aviso-modal-verde {
+  border-color: var(--green);
+  color: var(--green);
+  background: rgba(52,211,153,0.08);
+}
+
+* { font-family: Arial, Helvetica, sans-serif; }

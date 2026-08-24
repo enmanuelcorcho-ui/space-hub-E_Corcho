@@ -1,0 +1,81 @@
+* { font-family: Arial, Helvetica, sans-serif; }
+
+.modales-botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.btn-login, .btn-register {
+  border: none;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 0.8rem;
+  color: white;
+}
+.btn-login { background-color: #39a900; }
+.btn-register { background-color: #0ea5e9; }
+
+.btn-aviso-suelto {
+  background-color: #f59e0b;
+  color: #2b1a00;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 0.8rem;
+}
+
+.btn-generar-ticket {
+  background-color: #f97316;
+  color: white;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 0.8rem;
+}
+
+.btn-crear-cuenta {
+  background-color: #0ea5e9;
+  color: white;
+  border: none;
+  padding: 9px 16px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 0.82rem;
+}
+
+.modal-estatico {
+  position: static;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
+
+.franja-sesion {
+  background: var(--bg-void);
+  border: 1px solid var(--border-line);
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 0.85rem;
+}
+.franja-usuario { display: flex; align-items: center; gap: 10px; }
+.salir { color: #ef5757; font-weight: 700; text-decoration: underline; margin-left: 8px; cursor: pointer; }
+.cambiar-link { color: var(--amber); font-weight: 700; margin-left: 6px; }
+
+.aviso-modal {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  background: rgba(148,163,184,0.08);
+  border: 1px solid var(--border-line);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+.aviso-modal-verde {
+  color: var(--green);
+  background: rgba(52,211,153,0.08);
+  border-color: rgba(52,211,153,0.3);
+}
