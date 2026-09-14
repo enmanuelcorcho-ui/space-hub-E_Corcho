@@ -1,0 +1,30 @@
+.perfil-card {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 24px;
+}
+.perfil-avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--header-accent);
+  color: #04201f;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  flex-shrink: 0;
+}
+.perfil-nombre { display: block; font-size: 1.1rem; margin-bottom: 6px; }
+.perfil-datos {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 10px;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+* { font-family: Arial, Helvetica, sans-serif; }

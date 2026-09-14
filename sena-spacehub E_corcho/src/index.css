@@ -1,0 +1,60 @@
+:root {
+  --bg-void: #05070d;
+  --bg-panel: #0a0f1e;
+  --bg-panel-2: #0e1424;
+  --border-line: #1c2740;
+  --card-line: #2a2440;
+  --form-line: #6d1f3a;
+  --list-line: #d6528f;
+  --header-accent: #34d399;
+
+  --text-primary: #e5e7eb;
+  --text-muted: #94a3b8;
+
+  --green: #34d399;
+  --blue: #4ea1ff;
+  --amber: #f5b942;
+  --red: #ef5757;
+
+  --font-display: Arial, Helvetica, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg-void);
+  color: var(--text-primary);
+}
+
+body {
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+button {
+  font-family: Arial, Helvetica, sans-serif;
+  cursor: pointer;
+}
+
+input, select {
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.btn {
+  border: none;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  font-family: Arial, Helvetica, sans-serif;
+}
+.btn-green { background: var(--green); color: #04201f; }
+.btn-amber { background: var(--amber); color: #2b1a00; }
+.btn-outline { background: transparent; border: 1px solid var(--border-line); color: var(--text-primary); }
