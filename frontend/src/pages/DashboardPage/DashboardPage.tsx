@@ -1,45 +1,35 @@
 // =================================================================
 // Archivo: src/pages/DashboardPage/DashboardPage.tsx
-// Panel principal: consume equiposService y calcula indicadores reales
+// Panel gerencial: consume dashboardService (endpoint analítico) y
+// renderiza tarjetas de indicadores + gráficos (dona y barras)
 // =================================================================
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { equiposService } from '../../services/equiposService.ts';
+import { dashboardService } from '../../services/dashboardService.ts';
 import { useAuth } from '../../context/AuthContext.tsx';
-import type { Equipo } from '../../types/index.ts';
+import DonutChart from '../../components/charts/DonutChart.tsx';
+import BarProgress from '../../components/charts/BarProgress.tsx';
+import type { DashboardStats } from '../../types/index.ts';
 
 export default function DashboardPage() {
-  const [equipos, setEquipos] = useState<Equipo[]>([]);
+  const [stats, setStats] = useState<DashboardStats | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const { user } = useAuth();
 
+  const cargarStats = () => {
+    setLoading(true);
+    setError(null);
+    dashboardService
+      .getStats()
+      .then((data) => setStats(data))
+      .catch((err: unknown) => setError(err instanceof Error ? err.message : 'Error al cargar el dashboard'))
+      .finally(() => setLoading(false));
+  };
+
   useEffect(() => {
-    let activo = true;
-
-    equiposService
-      .getAll()
-      .then((data) => {
-        if (activo) setEquipos(data);
-      })
-      .catch((err: unknown) => {
-        if (activo) setError(err instanceof Error ? err.message : 'Error al cargar el dashboard');
-      })
-      .finally(() => {
-        if (activo) setLoading(false);
-      });
-
-    return () => {
-      activo = false;
-    };
+    cargarStats();
   }, []);
-
-  const total = equipos.length;
-  const operativos = equipos.filter((e) => e.estado === 'Operativo').length;
-  const enMantenimiento = total - operativos;
-  const porcentajeOperativo = total > 0 ? Math.round((operativos / total) * 100) : 0;
-
-  const ambientes = Array.from(new Set(equipos.map((e) => e.ambiente)));
 
   return (
     <div className="space-y-6">
@@ -59,49 +49,84 @@ export default function DashboardPage() {
       </div>
 
       {error && (
-        <div className="rounded-xl border border-rose-500 bg-rose-900/80 p-3 font-mono text-xs text-rose-200">
-          {error}
+        <div className="flex items-center justify-between gap-3 rounded-xl border border-rose-500 bg-rose-900/80 p-3 font-mono text-xs text-rose-200">
+          <span>{error}</span>
+          <button
+            onClick={cargarStats}
+            className="shrink-0 rounded-lg border border-rose-400 px-3 py-1 text-[11px] font-bold hover:bg-rose-800"
+          >
+            Reintentar
+          </button>
         </div>
       )}
 
       {loading ? (
-        <div className="py-10 text-center font-mono text-xs text-slate-400">
+        <div className="py-10 text-center font-mono text-xs text-slate-400 animate-pulse">
           Cargando indicadores...
         </div>
-      ) : (
+      ) : stats ? (
         <>
+          {/* Tarjetas de indicadores */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <TarjetaEstadistica
               etiqueta="Total Equipos"
-              valor={total}
-              detalle={`${ambientes.length} ambiente(s) registrados`}
+              valor={stats.totalEquipos}
+              detalle={`${stats.laboratoriosOcupacion.length} ambiente(s) registrados`}
               color="text-white"
             />
             <TarjetaEstadistica
               etiqueta="Operativos"
-              valor={operativos}
+              valor={stats.equiposOperativos}
               detalle="Disponibles para préstamo"
               color="text-emerald-400"
             />
             <TarjetaEstadistica
               etiqueta="En Mantenimiento"
-              valor={enMantenimiento}
+              valor={stats.equiposMantenimiento}
               detalle="Requieren atención técnica"
               color="text-amber-400"
             />
             <TarjetaEstadistica
-              etiqueta="Disponibilidad"
-              valor={`${porcentajeOperativo}%`}
-              detalle="Tasa de operatividad general"
+              etiqueta="Ocupación Global"
+              valor={stats.tasaOcupacionGlobal}
+              detalle={`${stats.prestamosActivos} préstamo(s) activo(s)`}
               color="text-sky-400"
             />
           </div>
 
+          {/* Gráficos */}
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            {/* Dona: estado del inventario */}
+            <div className="rounded-2xl border border-slate-700 bg-slate-800 p-6">
+              <h3 className="mb-4 font-mono text-sm font-bold text-white">Estado del Inventario</h3>
+              <DonutChart
+                centroTitulo={`${stats.totalEquipos}`}
+                centroSubtitulo="equipos"
+                segmentos={[
+                  { etiqueta: 'Operativos', valor: stats.equiposOperativos, color: '#39A900' },
+                  { etiqueta: 'En Mantenimiento', valor: stats.equiposMantenimiento, color: '#f59e0b' },
+                ]}
+              />
+            </div>
+
+            {/* Dona: préstamos */}
+            <div className="rounded-2xl border border-slate-700 bg-slate-800 p-6">
+              <h3 className="mb-4 font-mono text-sm font-bold text-white">Préstamos Registrados</h3>
+              <DonutChart
+                centroTitulo={`${stats.prestamosActivos + stats.prestamosDevueltos}`}
+                centroSubtitulo="préstamos"
+                segmentos={[
+                  { etiqueta: 'Activos', valor: stats.prestamosActivos, color: '#0284c7' },
+                  { etiqueta: 'Devueltos', valor: stats.prestamosDevueltos, color: '#64748b' },
+                ]}
+              />
+            </div>
+          </div>
+
+          {/* Ocupación por ambiente */}
           <div className="rounded-2xl border border-slate-700 bg-slate-800 p-6">
             <div className="mb-4 flex items-center justify-between">
-              <h3 className="font-mono text-sm font-bold text-white">
-                Distribución por Ambiente
-              </h3>
+              <h3 className="font-mono text-sm font-bold text-white">Ocupación por Ambiente</h3>
               <Link
                 to="/inventario"
                 className="rounded-lg bg-sena-green px-3 py-1.5 text-xs font-bold text-slate-900 transition hover:bg-emerald-500"
@@ -110,30 +135,45 @@ export default function DashboardPage() {
               </Link>
             </div>
 
-            <div className="space-y-3">
-              {ambientes.map((ambiente) => {
-                const equiposAmbiente = equipos.filter((e) => e.ambiente === ambiente);
-                const porcentaje = Math.round((equiposAmbiente.length / total) * 100);
+            {stats.laboratoriosOcupacion.length === 0 ? (
+              <p className="font-mono text-xs text-slate-500">No hay ambientes registrados.</p>
+            ) : (
+              <div className="space-y-4">
+                {stats.laboratoriosOcupacion.map((lab) => (
+                  <BarProgress
+                    key={lab.nombre}
+                    etiqueta={lab.nombre}
+                    porcentaje={lab.porcentaje}
+                    detalle={`${lab.totalEquipos} equipo(s)`}
+                    activo={lab.activo}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
 
-                return (
-                  <div key={ambiente} className="text-xs">
-                    <div className="mb-1 flex justify-between text-slate-300">
-                      <span>{ambiente}</span>
-                      <span>{equiposAmbiente.length} equipo(s)</span>
-                    </div>
-                    <div className="h-2 overflow-hidden rounded-full bg-slate-900">
-                      <div
-                        className="h-full rounded-full bg-sena-green"
-                        style={{ width: `${porcentaje}%` }}
-                      />
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+          {/* Incidencias */}
+          <div className="rounded-2xl border border-slate-700 bg-slate-800 p-6">
+            <h3 className="mb-4 font-mono text-sm font-bold text-white">Incidencias Reportadas (Ticketera)</h3>
+            {stats.incidencias.total === 0 ? (
+              <p className="font-mono text-xs text-slate-500">
+                Sin incidencias abiertas. {stats.incidencias.resueltos} resuelta(s) en total.
+              </p>
+            ) : (
+              <DonutChart
+                tamano={140}
+                centroTitulo={`${stats.incidencias.total}`}
+                centroSubtitulo="abiertas"
+                segmentos={[
+                  { etiqueta: 'Prioridad Alta', valor: stats.incidencias.alta, color: '#f43f5e' },
+                  { etiqueta: 'Prioridad Media', valor: stats.incidencias.media, color: '#f59e0b' },
+                  { etiqueta: 'Prioridad Baja', valor: stats.incidencias.baja, color: '#38bdf8' },
+                ]}
+              />
+            )}
           </div>
         </>
-      )}
+      ) : null}
     </div>
   );
 }

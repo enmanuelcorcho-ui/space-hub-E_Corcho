@@ -5,11 +5,21 @@
 // =================================================================
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
+import Swal from 'sweetalert2';
 import { prestamosService } from '../../services/prestamosService.ts';
 import { equiposService } from '../../services/equiposService.ts';
 import { useAuth } from '../../context/AuthContext.tsx';
 import ModalNovedad from '../../components/ModalNovedad/ModalNovedad.tsx';
 import type { Equipo, Prestamo } from '../../types/index.ts';
+
+// Paleta consistente con el resto del dashboard (dark theme + verde SENA)
+// para que los diálogos de SweetAlert2 no rompan la identidad visual
+const swalTema = {
+  background: '#1e293b',
+  color: '#fff',
+  confirmButtonColor: '#39A900',
+  cancelButtonColor: '#475569',
+} as const;
 
 export default function PrestamosPage() {
   const { user, isAdmin } = useAuth();
@@ -67,19 +77,50 @@ export default function PrestamosPage() {
       });
       setModalAbierto(false);
       cargarDatos();
+      Swal.fire({
+        title: '¡Registrado!',
+        text: 'El préstamo se ha creado exitosamente.',
+        icon: 'success',
+        ...swalTema,
+      });
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Error al registrar el préstamo');
+      const mensaje = err instanceof Error ? err.message : 'Error al registrar el préstamo';
+      setError(mensaje);
+      Swal.fire({ title: 'Error', text: mensaje, icon: 'error', ...swalTema });
     } finally {
       setGuardando(false);
     }
   };
 
-  const handleDevolucion = async (id: number) => {
+  const handleDevolucion = async (prestamo: Prestamo) => {
+    // Modal de confirmación: el usuario decide si confirma la devolución o cancela
+    const resultado = await Swal.fire({
+      title: '¿Confirmar devolución?',
+      html: `El equipo <strong>${prestamo.equipoPlaca}</strong> quedará nuevamente disponible en el inventario.<br/><span style="font-size:11px;color:#94a3b8">Solicitante: ${prestamo.aprendiz} · Ficha ${prestamo.ficha}</span>`,
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Sí, confirmar devolución',
+      cancelButtonText: 'Cancelar',
+      reverseButtons: true,
+      ...swalTema,
+    });
+
+    if (!resultado.isConfirmed) {
+      return;
+    }
+
     try {
-      await prestamosService.registrarDevolucion(id);
+      await prestamosService.registrarDevolucion(prestamo.id);
       cargarDatos();
+      Swal.fire({
+        title: '¡Devuelto!',
+        text: 'El equipo ha sido devuelto exitosamente.',
+        icon: 'success',
+        ...swalTema,
+      });
     } catch (err: unknown) {
-      alert(`Error API: ${err instanceof Error ? err.message : 'Error al registrar devolución'}`);
+      const mensaje = err instanceof Error ? err.message : 'Error al registrar devolución';
+      Swal.fire({ title: 'Error', text: mensaje, icon: 'error', ...swalTema });
     }
   };
 
@@ -123,7 +164,7 @@ export default function PrestamosPage() {
               <strong className="block text-sm">{p.aprendiz}</strong>
               <span className="text-xs text-slate-400">Equipo: {p.equipoPlaca}</span>
               <button
-                onClick={() => handleDevolucion(p.id)}
+                onClick={() => handleDevolucion(p)}
                 className="mt-3 w-full rounded-lg border border-slate-600 py-1.5 text-xs font-semibold text-slate-200 transition hover:border-sena-green hover:text-sena-green"
               >
                 ✓ Registrar Devolución (PUT)

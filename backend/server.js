@@ -354,6 +354,53 @@ app.put('/api/v1/tickets/:id/resolver', authenticateToken, (req, res) => {
 });
 
 // -----------------------------------------------------------------
+// Ruta: endpoint analítico para el Dashboard gerencial
+// Calcula indicadores en caliente a partir de EQUIPOS, PRESTAMOS y TICKETS
+// -----------------------------------------------------------------
+app.get('/api/v1/dashboard/stats', authenticateToken, (req, res) => {
+  const totalEquipos = EQUIPOS.length;
+  const equiposOperativos = EQUIPOS.filter((e) => e.estado === 'Operativo').length;
+  const equiposMantenimiento = EQUIPOS.filter((e) => e.estado === 'En Mantenimiento').length;
+  const prestamosActivos = PRESTAMOS.filter((p) => p.estado === 'Activo').length;
+  const prestamosDevueltos = PRESTAMOS.filter((p) => p.estado === 'Devuelto').length;
+
+  const incidenciasAlta = TICKETS.filter((t) => t.estado === 'Abierto' && t.prioridad === 'Alta').length;
+  const incidenciasMedia = TICKETS.filter((t) => t.estado === 'Abierto' && t.prioridad === 'Media').length;
+  const incidenciasBaja = TICKETS.filter((t) => t.estado === 'Abierto' && t.prioridad === 'Baja').length;
+  const ticketsResueltos = TICKETS.filter((t) => t.estado === 'Resuelto').length;
+
+  // Ocupación por ambiente: % de equipos de ese ambiente actualmente prestados
+  const ambientes = Array.from(new Set(EQUIPOS.map((e) => e.ambiente)));
+  const laboratoriosOcupacion = ambientes.map((nombre) => {
+    const equiposAmbiente = EQUIPOS.filter((e) => e.ambiente === nombre);
+    const prestadosAmbiente = equiposAmbiente.filter((e) =>
+      PRESTAMOS.some((p) => p.estado === 'Activo' && p.equipoPlaca === e.placaSena),
+    ).length;
+    const porcentaje = equiposAmbiente.length > 0
+      ? Math.round((prestadosAmbiente / equiposAmbiente.length) * 100)
+      : 0;
+    return { nombre, porcentaje, activo: porcentaje > 0, totalEquipos: equiposAmbiente.length };
+  });
+
+  res.json({
+    totalEquipos,
+    equiposOperativos,
+    equiposMantenimiento,
+    prestamosActivos,
+    prestamosDevueltos,
+    tasaOcupacionGlobal: totalEquipos > 0 ? Math.round((prestamosActivos / totalEquipos) * 100) + '%' : '0%',
+    incidencias: {
+      total: incidenciasAlta + incidenciasMedia + incidenciasBaja,
+      alta: incidenciasAlta,
+      media: incidenciasMedia,
+      baja: incidenciasBaja,
+      resueltos: ticketsResueltos,
+    },
+    laboratoriosOcupacion,
+  });
+});
+
+// -----------------------------------------------------------------
 // Ruta de salud (útil para pruebas automatizadas)
 // -----------------------------------------------------------------
 app.get('/api/v1/health', (req, res) => {

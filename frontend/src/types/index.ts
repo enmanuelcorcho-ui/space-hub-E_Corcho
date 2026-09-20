@@ -46,6 +46,30 @@ export interface Ticket {
   estado: EstadoTicket;
 }
 
+export interface LaboratorioOcupacion {
+  nombre: string;
+  porcentaje: number;
+  activo: boolean;
+  totalEquipos: number;
+}
+
+export interface DashboardStats {
+  totalEquipos: number;
+  equiposOperativos: number;
+  equiposMantenimiento: number;
+  prestamosActivos: number;
+  prestamosDevueltos: number;
+  tasaOcupacionGlobal: string;
+  incidencias: {
+    total: number;
+    alta: number;
+    media: number;
+    baja: number;
+    resueltos: number;
+  };
+  laboratoriosOcupacion: LaboratorioOcupacion[];
+}
+
 export interface LoginResponse {
   statusCode: number;
   message: string;

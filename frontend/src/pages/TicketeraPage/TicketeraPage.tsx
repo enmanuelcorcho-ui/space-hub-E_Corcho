@@ -92,7 +92,7 @@ export default function TicketeraPage() {
           onClick={() => setModalAbierto(true)}
           className="rounded-xl bg-amber-500 px-4 py-2.5 text-xs font-extrabold text-slate-900 shadow-lg transition hover:bg-amber-400"
         >
-          ⚡ Reportar Incidencia 
+          ⚡ Reportar Incidencia (POST)
         </button>
       </div>
 
